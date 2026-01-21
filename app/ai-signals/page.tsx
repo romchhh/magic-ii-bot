@@ -9,16 +9,26 @@ import {
   Activity,
   Clock,
   Zap,
+  BarChart3,
+  Newspaper,
+  BookOpen,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { OTC_PAIRS, REGULAR_PAIRS, TIMEFRAMES, getPairWithFlags } from "./config";
 
 interface Signal {
   symbol: string;
   direction: "buy" | "sell";
   timeTo: string;
+  indicators?: {
+    rsi: number;
+    macd: string;
+    ma: string;
+  };
 }
 
 function AISignalsContent() {
+  const router = useRouter();
   const [selectedPair, setSelectedPair] = useState<string>("");
   const [selectedTimeframe, setSelectedTimeframe] = useState<string>("");
   const [isGenerating, setIsGenerating] = useState(false);
@@ -40,15 +50,28 @@ function AISignalsContent() {
 
     const direction = Math.random() > 0.5 ? "buy" : "sell";
     const now = new Date();
-    const timeTo = new Date(now.getTime() + 60000);
+    const selectedTf = TIMEFRAMES.find((t) => t.key === selectedTimeframe);
+    const minutesToAdd = selectedTf ? selectedTf.minutes : 1;
+    const timeTo = new Date(now.getTime() + minutesToAdd * 60 * 1000);
     const timeToStr = `${String(timeTo.getHours()).padStart(2, "0")}:${String(
       timeTo.getMinutes(),
     ).padStart(2, "0")}`;
+
+    // Генерація індикаторів
+    const rsi = Math.floor(Math.random() * 40) + 30; // 30-70
+    const macdValue = (Math.random() * 0.02 - 0.01).toFixed(4);
+    const macdSignal = parseFloat(macdValue) > 0 ? "Покупка" : "Продаж";
+    const maValue = (1 + (Math.random() * 0.001 - 0.0005)).toFixed(5);
 
     setSignal({
       symbol: selectedPair,
       direction,
       timeTo: timeToStr,
+      indicators: {
+        rsi,
+        macd: `${macdValue} (${macdSignal})`,
+        ma: maValue,
+      },
     });
 
     setIsGenerating(false);
@@ -80,6 +103,64 @@ function AISignalsContent() {
                 </span>
               </div>
               <div className="signals-spacer" />
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  onClick={() => router.push("/news")}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: "8px 14px",
+                    borderRadius: "8px",
+                    background: "transparent",
+                    border: "1px solid #1e293b",
+                    color: "#cbd5e1",
+                    cursor: "pointer",
+                    fontSize: "13px",
+                    fontWeight: 500,
+                    transition: "all 0.2s",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = "#1e293b";
+                    e.currentTarget.style.borderColor = "#334155";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = "transparent";
+                    e.currentTarget.style.borderColor = "#1e293b";
+                  }}
+                >
+                  <Newspaper size={14} />
+                  <span>Новини</span>
+                </button>
+                <button
+                  onClick={() => router.push("/instructions")}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: "8px 14px",
+                    borderRadius: "8px",
+                    background: "transparent",
+                    border: "1px solid #1e293b",
+                    color: "#cbd5e1",
+                    cursor: "pointer",
+                    fontSize: "13px",
+                    fontWeight: 500,
+                    transition: "all 0.2s",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = "#1e293b";
+                    e.currentTarget.style.borderColor = "#334155";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = "transparent";
+                    e.currentTarget.style.borderColor = "#1e293b";
+                  }}
+                >
+                  <BookOpen size={14} />
+                  <span>Інструкції</span>
+                </button>
+              </div>
             </div>
         </div>
 
@@ -246,8 +327,8 @@ function AISignalsContent() {
                 </p>
               </div>
 
-              <div className="signals-result-section">
-                <div className="signals-result-content">
+              <div className="signals-result-section" style={{ height: "auto", minHeight: "200px", overflow: "visible" }}>
+                <div className="signals-result-content" style={{ position: "relative", top: "auto", left: "auto", right: "auto", bottom: "auto", width: "100%", justifyContent: "flex-start" }}>
                   {isGenerating ? (
                     <div className="signals-empty">
                       <div className="signals-empty-icon" style={{ position: "relative" }}>
@@ -275,19 +356,19 @@ function AISignalsContent() {
                       </div>
                     </div>
                   ) : signal ? (
-                    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
                       {/* Pair Info */}
                       <div className="signals-result-row">
                         <span className="signals-result-label">
                           Валютна пара
                         </span>
-                        <div className="signals-result-value-row">
+                        <div className="signals-result-value-row" style={{ flexWrap: "wrap", gap: "4px" }}>
                           {(() => {
                             const { baseFlag, base, quoteFlag, quote, suffix } = getPairWithFlags(signal.symbol);
                             return (
                               <>
                                 <span>{baseFlag}</span>
-                                <span>{base}/{quote}</span>
+                                <span style={{ wordBreak: "break-word" }}>{base}/{quote}</span>
                                 <span>{quoteFlag}</span>
                                 {suffix && (
                                   <span className="signals-pair-otc">{suffix}</span>
@@ -310,6 +391,7 @@ function AISignalsContent() {
                               ? "signals-direction-pill--buy"
                               : "signals-direction-pill--sell")
                           }
+                          style={{ flexShrink: 0 }}
                         >
                           {signal.direction === "buy" ? (
                             <TrendingUp size={18} />
@@ -327,18 +409,107 @@ function AISignalsContent() {
                         <span className="signals-result-label">
                           Дійсний до
                         </span>
-                        <div className="signals-result-value-row">
+                        <div className="signals-result-value-row" style={{ flexWrap: "wrap" }}>
                           <Clock size={18} color="#94a3b8" />
-                          <span>
+                          <span style={{ wordBreak: "break-word" }}>
                             {signal.timeTo}
                           </span>
                         </div>
                       </div>
 
+                      {/* Indicators - Separate Section */}
+                      {signal.indicators && (
+                        <div style={{ 
+                          marginTop: 4, 
+                          paddingTop: 18, 
+                          borderTop: "1px solid #1e293b",
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 14,
+                        }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                            <BarChart3 size={18} color="#94a3b8" />
+                            <span style={{ fontSize: "14px", fontWeight: 600, color: "#cbd5e1" }}>
+                              Технічні індикатори
+                            </span>
+                          </div>
+                          <div style={{ 
+                            display: "flex", 
+                            flexDirection: "column", 
+                            gap: 12,
+                            padding: "12px",
+                            borderRadius: "8px",
+                            background: "#0f172a",
+                            border: "1px solid #1e293b",
+                          }}>
+                            <div style={{ 
+                              display: "flex", 
+                              justifyContent: "space-between", 
+                              alignItems: "center",
+                              flexWrap: "wrap",
+                              gap: 8,
+                            }}>
+                              <span style={{ fontSize: "13px", color: "#94a3b8", fontWeight: 500 }}>
+                                RSI (14)
+                              </span>
+                              <span style={{ 
+                                fontSize: "13px", 
+                                fontWeight: 700,
+                                color: signal.indicators.rsi > 50 ? "#10b981" : "#ef4444",
+                                wordBreak: "break-word",
+                              }}>
+                                {signal.indicators.rsi}
+                              </span>
+                            </div>
+                            <div style={{ 
+                              display: "flex", 
+                              justifyContent: "space-between", 
+                              alignItems: "center",
+                              flexWrap: "wrap",
+                              gap: 8,
+                            }}>
+                              <span style={{ fontSize: "13px", color: "#94a3b8", fontWeight: 500 }}>
+                                MACD
+                              </span>
+                              <span style={{ 
+                                fontSize: "13px", 
+                                fontWeight: 700, 
+                                color: "#cbd5e1",
+                                wordBreak: "break-word",
+                                textAlign: "right",
+                                maxWidth: "100%",
+                              }}>
+                                {signal.indicators.macd}
+                              </span>
+                            </div>
+                            <div style={{ 
+                              display: "flex", 
+                              justifyContent: "space-between", 
+                              alignItems: "center",
+                              flexWrap: "wrap",
+                              gap: 8,
+                            }}>
+                              <span style={{ fontSize: "13px", color: "#94a3b8", fontWeight: 500 }}>
+                                MA (50)
+                              </span>
+                              <span style={{ 
+                                fontSize: "13px", 
+                                fontWeight: 700, 
+                                color: "#cbd5e1",
+                                wordBreak: "break-word",
+                              }}>
+                                {signal.indicators.ma}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
                       {/* New Signal Button */}
                       <button
                         onClick={generateSignal}
                         className="signals-generate-button"
+                        style={{ marginTop: 4 }}
                       >
                         <div className="signals-generate-button-content">
                           <RefreshCw size={18} />
@@ -361,6 +532,121 @@ function AISignalsContent() {
                       </div>
                     </div>
                   )}
+                </div>
+              </div>
+            </div>
+
+            {/* News Section Preview */}
+            <div className="signals-card">
+              <div className="signals-card-header">
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <Newspaper size={20} color="#cbd5e1" />
+                    <h2 className="signals-card-header-title">Новини ринку</h2>
+                  </div>
+                  <button
+                    onClick={() => router.push("/news")}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 6,
+                      padding: "6px 12px",
+                      borderRadius: "6px",
+                      background: "#1e293b",
+                      border: "none",
+                      color: "#cbd5e1",
+                      cursor: "pointer",
+                      fontSize: "12px",
+                      fontWeight: 500,
+                      transition: "background 0.2s",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = "#334155";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = "#1e293b";
+                    }}
+                  >
+                    Всі новини
+                  </button>
+                </div>
+                <p className="signals-card-header-subtitle">
+                  Останні події та аналітика
+                </p>
+              </div>
+
+              <div className="signals-result-section">
+                <div className="signals-result-content">
+                  <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                    {[
+                      {
+                        title: "ФРС залишає процентні ставки без змін",
+                        time: "2 години тому",
+                        impact: "Високий",
+                      },
+                      {
+                        title: "ЄЦБ коментує інфляційні очікування",
+                        time: "5 годин тому",
+                        impact: "Середній",
+                      },
+                      {
+                        title: "Волатильність на ринку криптовалют зростає",
+                        time: "8 годин тому",
+                        impact: "Низький",
+                      },
+                    ].map((news, idx) => (
+                      <div
+                        key={idx}
+                        style={{
+                          padding: "14px",
+                          borderRadius: "8px",
+                          background: "#0f172a",
+                          border: "1px solid #1e293b",
+                          transition: "border-color 0.2s",
+                          cursor: "pointer",
+                        }}
+                        onClick={() => router.push("/news")}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.borderColor = "#334155";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.borderColor = "#1e293b";
+                        }}
+                      >
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 8 }}>
+                          <h3 style={{ fontSize: "14px", fontWeight: 600, color: "#e5e7eb", flex: 1 }}>
+                            {news.title}
+                          </h3>
+                          <span
+                            style={{
+                              fontSize: "10px",
+                              padding: "4px 8px",
+                              borderRadius: "4px",
+                              background:
+                                news.impact === "Високий"
+                                  ? "#7f1d1d"
+                                  : news.impact === "Середній"
+                                  ? "#78350f"
+                                  : "#1e3a5f",
+                              color:
+                                news.impact === "Високий"
+                                  ? "#fca5a5"
+                                  : news.impact === "Середній"
+                                  ? "#fcd34d"
+                                  : "#93c5fd",
+                              fontWeight: 600,
+                              textTransform: "uppercase",
+                            }}
+                          >
+                            {news.impact}
+                          </span>
+                        </div>
+                        <p style={{ fontSize: "12px", color: "#94a3b8" }}>
+                          {news.time}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>

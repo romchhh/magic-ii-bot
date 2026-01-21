@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
-import { TrendingUp, Zap, Shield, ArrowRight } from "lucide-react";
+import { TrendingUp, Zap, Shield, ArrowRight, Newspaper, BookOpen } from "lucide-react";
 
 export default function Home() {
   const router = useRouter();
@@ -55,6 +55,77 @@ export default function Home() {
               <p className="muted-small">
                 50+ валютних пар • OTC та регулярні ринки
               </p>
+            </div>
+
+            <div style={{ 
+              display: "flex", 
+              gap: 16, 
+              marginTop: 48,
+              flexWrap: "wrap",
+              justifyContent: "center"
+            }}>
+              <button
+                onClick={() => router.push("/news")}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  padding: "16px 24px",
+                  borderRadius: "12px",
+                  background: "#0f172a",
+                  border: "1px solid #1e293b",
+                  color: "#e5e7eb",
+                  cursor: "pointer",
+                  fontSize: "15px",
+                  fontWeight: 600,
+                  transition: "all 0.2s",
+                  minWidth: "200px",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = "#1e293b";
+                  e.currentTarget.style.borderColor = "#334155";
+                  e.currentTarget.style.transform = "translateY(-2px)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = "#0f172a";
+                  e.currentTarget.style.borderColor = "#1e293b";
+                  e.currentTarget.style.transform = "translateY(0)";
+                }}
+              >
+                <Newspaper size={20} />
+                <span>Новини ринку</span>
+              </button>
+              <button
+                onClick={() => router.push("/instructions")}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  padding: "16px 24px",
+                  borderRadius: "12px",
+                  background: "#0f172a",
+                  border: "1px solid #1e293b",
+                  color: "#e5e7eb",
+                  cursor: "pointer",
+                  fontSize: "15px",
+                  fontWeight: 600,
+                  transition: "all 0.2s",
+                  minWidth: "200px",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = "#1e293b";
+                  e.currentTarget.style.borderColor = "#334155";
+                  e.currentTarget.style.transform = "translateY(-2px)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = "#0f172a";
+                  e.currentTarget.style.borderColor = "#1e293b";
+                  e.currentTarget.style.transform = "translateY(0)";
+                }}
+              >
+                <BookOpen size={20} />
+                <span>Інструкції</span>
+              </button>
             </div>
           </section>
         </main>

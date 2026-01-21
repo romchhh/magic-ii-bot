@@ -56,11 +56,14 @@ export const REGULAR_PAIRS = [
 ];
 
 export const TIMEFRAMES = [
-  { key: "sec10", label: "10с" },
-  { key: "sec15", label: "15с" },
-  { key: "sec30", label: "30с" },
-  { key: "min1", label: "1хв" },
-  { key: "min5", label: "5хв" },
+  { key: "sec10", label: "10с", minutes: 0.167 },
+  { key: "sec15", label: "15с", minutes: 0.25 },
+  { key: "sec30", label: "30с", minutes: 0.5 },
+  { key: "min1", label: "1хв", minutes: 1 },
+  { key: "min5", label: "5хв", minutes: 5 },
+  { key: "min20", label: "20хв", minutes: 20 },
+  { key: "min30", label: "30хв", minutes: 30 },
+  { key: "min40", label: "40хв", minutes: 40 },
 ] as const;
 
 const CURRENCY_FLAGS: Record<string, string> = {
